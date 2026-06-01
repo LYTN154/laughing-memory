@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>档案 · 月隐特调</title>
+    <!-- ECharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', 'PingFang SC', 'Microsoft YaHei', 'Courier New', monospace;
+        }
+
+        body {
+            background: radial-gradient(circle at 30% 20%, #0a1f2e 0%, #020c15 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 清透月光纹理 (极浅冰纹) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(0deg, rgba(100, 180, 240, 0.08) 0px, rgba(100, 180, 240, 0.08) 1px, transparent 1px, transparent 10px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ========= 双侧背景 · 低语月咒 ========= */
+        .bg-whisper-left,
+        .bg-whisper-right {
+            position: fixed;
+            top: 0;
+            width: 180px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 2rem;
+            padding: 40px 0;
+            overflow: hidden;
+        }
+
+        .bg-whisper-left {
+            left: 12px;
+            align-items: flex-start;
+        }
+
+        .bg-whisper-right {
+            right: 12px;
+            align-items: flex-end;
+        }
+
+        .whisper-text {
+            display: block;
+            font-family: 'Courier New', 'Segoe UI', monospace;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            word-break: keep-all;
+            white-space: nowrap;
+            opacity: 0.38;
+            filter: blur(0.8px) brightness(0.98);
+            color: #9ac7f0;
+            text-shadow: 0 0 6px #2a6f9f, 0 1px 1px #0c3144;
+            transition: all 0.2s;
+            transform: rotate(-2deg);
+            background: rgba(5, 20, 30, 0.28);
+            padding: 8px 12px;
+            border-radius: 40px;
+            backdrop-filter: blur(3px);
+            border-left: 1px solid rgba(100, 180, 250, 0.45);
+            border-right: 1px solid rgba(100, 180, 250, 0.25);
+        }
+
+        .bg-whisper-right .whisper-text {
+            transform: rotate(2deg);
+            letter-spacing: 5px;
+            direction: rtl;
+            border-left: none;
+            border-right: 2px solid rgba(80, 170, 255, 0.55);
+            color: #aad0ff;
+        }
+
+        .whisper-text:nth-child(odd) {
+            font-size: 1rem;
+            opacity: 0.32;
+            filter: blur(0.8px);
+        }
+
+        .whisper-text:nth-child(3n) {
+            font-size: 0.9rem;
+            opacity: 0.2;
+            letter-spacing: 8px;
+        }
+
+        .whisper-text:nth-child(5n+2) {
+            font-size: 1.3rem;
+            opacity: 0.35;
+            filter: blur(0.6px);
+        }
+
+        .bg-whisper-right .whisper-text:nth-child(2n) {
+            transform: rotate(-1deg);
+            filter: blur(0.8px);
+        }
+
+        @media (max-width: 1000px) {
+
+            .bg-whisper-left,
+            .bg-whisper-right {
+                width: 120px;
+            }
+
+            .whisper-text {
+                font-size: 0.8rem;
+                letter-spacing: 3px;
+                padding: 5px 8px;
+            }
+        }
+
+        @media (max-width: 760px) {
+
+            .bg-whisper-left,
+            .bg-whisper-right {
+                display: none;
+            }
+        }
+
+        /* ========= 引导封面 · 纯协议长文本 + 签名区 ========= */
+        .cover-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 40% 50%, rgba(8, 28, 42, 0.96), rgba(2, 12, 22, 0.98));
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1), visibility 0.8s;
+            opacity: 1;
+            visibility: visible;
+            overflow-y: auto;
+            padding: 40px 24px;
+        }
+
+        .cover-page.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* 协议卡片容器 */
+        .protocol-container {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(6, 24, 36, 0.85);
+            backdrop-filter: blur(18px);
+            border-radius: 48px;
+            border: 1px solid rgba(70, 160, 220, 0.7);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(60, 170, 250, 0.2);
+            padding: 32px 28px;
+            transition: all 0.2s;
+            margin: auto;
+        }
+
+        .protocol-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #b6e2ff, #6fc9ff, #3284c0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .protocol-sub {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #9accee;
+            border-bottom: 1px solid #4982b0;
+            display: inline-block;
+            width: 100%;
+            padding-bottom: 10px;
+            margin-bottom: 24px;
+            opacity: 0.9;
+        }
+
+        /* 长文本滚动区 */
+        .protocol-text {
+            max-height: 55vh;
+            overflow-y: auto;
+            padding-right: 12px;
+            color: #d2ecff;
+            font-size: 0.85rem;
+            line-height: 1.65;
+            text-align: justify;
+            margin-bottom: 28px;
+            font-weight: 400;
+            background: rgba(3, 18, 28, 0.45);
+            border-radius: 28px;
+            padding: 16px 20px;
+            border: 1px solid #327aa3;
+        }
+
+        .protocol-text::-webkit-scrollbar {
+            width: 5px;
+        }
+        .protocol-text::-webkit-scrollbar-track {
+            background: #17435e;
+            border-radius: 10px;
+        }
+        .protocol-text::-webkit-scrollbar-thumb {
+            background: #5aacdf;
+            border-radius: 10px;
+        }
+
+        /* 签名区域：姓名输入框，位于指纹键上方 */
+        .sign-area {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .input-name-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 20, 30, 0.7);
+            border-radius: 80px;
+            padding: 4px 18px 4px 24px;
+            border: 1px solid #4e9acb;
+            backdrop-filter: blur(4px);
+        }
+
+        .input-name-group i {
+            color: #7bbef0;
+            font-size: 1.2rem;
+        }
+
+        .input-name-group input {
+            background: transparent;
+            border: none;
+            padding: 14px 0;
+            color: #e2f0ff;
+            font-size: 1rem;
+            font-weight: 500;
+            width: 100%;
+            outline: none;
+        }
+
+        .input-name-group input::placeholder {
+            color: #8bbad9;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .sign-note {
+            font-size: 0.7rem;
+            color: #8cc0e5;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        /* 指纹按钮 (右下角独立，位于协议容器外部但仍是封面内) */
+        .fingerprint-btn {
+            position: fixed;
+            bottom: 38px;
+            right: 32px;
+            width: 80px;
+            height: 80px;
+            background: rgba(20, 60, 85, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #6fb3e8;
+            box-shadow: 0 0 18px rgba(60, 150, 230, 0.6), inset 0 0 6px rgba(120, 200, 255, 0.6);
+            transition: all 0.25s ease;
+            z-index: 2010;
+        }
+
+        .fingerprint-btn i {
+            font-size: 2.6rem;
+            color: #d0ecff;
+            filter: drop-shadow(0 0 6px #2f8fd0);
+            transition: 0.2s;
+        }
+
+        .fingerprint-btn:hover {
+            transform: scale(1.07);
+            background: #2a6f97;
+            border-color: #8acbff;
+            box-shadow: 0 0 28px #3c9eff;
+        }
+
+        .fingerprint-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 协议内提示 */
+        .warning-text {
+            font-size: 0.7rem;
+            color: #ffd966;
+            text-align: center;
+            margin-top: 12px;
+            border-top: 1px dashed #5f9bc9;
+            padding-top: 12px;
+        }
+
+        body.no-scroll {
+            overflow: hidden;
+        }
+
+        /* 主卡片容器 (原档案区) */
+        .character-card {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            background: rgba(10, 28, 38, 0.68);
+            backdrop-filter: blur(16px);
+            border-radius: 64px;
+            border: 1px solid rgba(90, 170, 240, 0.55);
+            box-shadow: 0 30px 45px rgba(0, 8, 18, 0.8), 0 0 0 1px #2f7db0 inset, 0 0 28px rgba(30, 140, 220, 0.35);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-header {
+            padding: 32px 40px 20px 40px;
+            border-bottom: 2px solid #3679b3;
+            background: rgba(5, 20, 30, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title-section h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a3deff, #6ac8ff, #2f89c7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 6px rgba(80, 180, 255, 0.5);
+        }
+
+        .title-section p {
+            color: #b8defa;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-role {
+            background: rgba(10, 50, 70, 0.85);
+            backdrop-filter: blur(4px);
+            padding: 6px 18px;
+            border-radius: 40px;
+            color: #cae9ff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 1px solid #3e93cc;
+            box-shadow: 0 0 8px rgba(40, 140, 230, 0.5);
+        }
+
+        .profile-panel {
+            width: 100%;
+            background: rgba(8, 24, 34, 0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 28px 32px;
+            border: 1px solid rgba(80, 150, 210, 0.65);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 15px rgba(70, 170, 250, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .avatar-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 6px;
+            gap: 14px;
+        }
+
+        .avatar-icon {
+            width: 160px;
+            height: 160px;
+            background: #0d2c3b;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: #6cb2e6;
+            border: 3px solid #4b97cf;
+            box-shadow: 0 0 18px rgba(40, 130, 210, 0.7), inset 0 0 12px rgba(90, 180, 255, 0.3);
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .avatar-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.92) contrast(1.1) saturate(1.1);
+        }
+
+        .avatar-upload-btn {
+            background: #2e658b;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #eaf5ff;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .avatar-upload-btn:hover {
+            background: #4896ca;
+            transform: translateY(-2px);
+            color: #ffffff;
+            box-shadow: 0 0 12px #3894e0;
+        }
+
+        .avatar-note {
+            font-size: 0.7rem;
+            color: #9bc5e8;
+        }
+
+        .input-group {
+            margin-bottom: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b7dafc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            background: rgba(0, 18, 28, 0.7);
+            border: 1px solid #3d83b5;
+            border-radius: 32px;
+            padding: 12px 18px;
+            color: #e2f0ff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+            resize: vertical;
+            font-weight: 500;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: #6fb9ff;
+            box-shadow: 0 0 12px rgba(70, 150, 255, 0.6);
+            background: rgba(3, 28, 40, 0.85);
+        }
+
+        .bio-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #d4edff;
+            background: rgba(30, 75, 105, 0.5);
+            padding: 14px;
+            border-radius: 32px;
+            text-align: center;
+            border: 1px solid #4e95ca;
+            margin: 4px 0 6px 0;
+        }
+
+        .radar-section {
+            background: rgba(6, 25, 35, 0.75);
+            border-radius: 40px;
+            padding: 20px 20px 24px;
+            border: 1px solid rgba(70, 145, 210, 0.85);
+            width: 100%;
+        }
+
+        .radar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+
+        .radar-header h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #96d0ff;
+            text-shadow: 0 0 6px #175e8c;
+            letter-spacing: 1px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background: #1d475f;
+            border: 1px solid #569fcf;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #daecff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #2b6e97;
+            color: #ffffff;
+            border-color: #76bcff;
+            box-shadow: 0 2px 12px rgba(40, 130, 210, 0.6);
+        }
+
+        .btn-primary:hover {
+            background: #3f8bc2;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: rgba(25, 65, 85, 0.8);
+            border: 1px solid #5ba0d0;
+        }
+
+        .btn-outline:hover {
+            background: #317ba3;
+        }
+
+        #radarChart {
+            width: 100%;
+            height: 420px;
+            background: rgba(3, 18, 28, 0.35);
+            border-radius: 32px;
+            margin-top: 6px;
+        }
+
+        .dimension-controls {
+            background: rgba(6, 28, 38, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 36px;
+            padding: 18px 20px;
+            border: 1px solid #4782b5;
+            width: 100%;
+        }
+
+        .dimension-title {
+            display: flex;
+            justify-content: space-between;
+            color: #b2dcff;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        .dyn-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .dim-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #0e2e3f;
+            border-radius: 60px;
+            padding: 6px 12px 6px 18px;
+            border: 1px solid #5294c4;
+        }
+
+        .dim-name-input {
+            flex: 2;
+            background: #1a4158;
+            border: 1px solid #558fc0;
+            border-radius: 40px;
+            color: #eaf6ff;
+            font-weight: 600;
+            padding: 6px 10px;
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .dim-slider {
+            flex: 3;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="range"] {
+            flex: 2;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #2e6281;
+            border-radius: 5px;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #77c9ff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px #3fa7f0;
+            border: 1px solid #c0e4ff;
+        }
+
+        .dim-value-num {
+            width: 48px;
+            text-align: center;
+            color: #caeaff;
+            font-weight: bold;
+            background: #1f4b64;
+            border-radius: 40px;
+            padding: 4px;
+        }
+
+        .remove-dim {
+            background: #2f5c78;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 30px;
+            color: #cdeeff;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.1s;
+        }
+
+        .remove-dim:hover {
+            background: #4f8ab0;
+            color: #02212e;
+        }
+
+        .add-dim-btn {
+            margin-top: 18px;
+            width: 100%;
+            background: #23668b;
+            border: 1px dashed #73b5e6;
+            border-radius: 60px;
+            padding: 10px;
+            color: #e2f0ff;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .add-dim-btn:hover {
+            background: #3983b0;
+            color: white;
+            border-color: #9acfff;
+        }
+
+        footer {
+            padding: 16px 40px 24px;
+            border-top: 1px solid #3d799f;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #98c4e8;
+            background: rgba(3, 18, 25, 0.7);
+            font-weight: 500;
+        }
+
+        @media (max-width: 780px) {
+            .profile-panel {
+                padding: 20px;
+            }
+            #radarChart {
+                height: 340px;
+            }
+            .avatar-icon {
+                width: 130px;
+                height: 130px;
+            }
+            .dim-item {
+                flex-wrap: wrap;
+                gap: 8px;
+                border-radius: 28px;
+                padding: 12px;
+            }
+            .dim-slider {
+                flex: 3;
+                min-width: 160px;
+            }
+            .fingerprint-btn {
+                width: 64px;
+                height: 64px;
+                bottom: 24px;
+                right: 24px;
+            }
+            .fingerprint-btn i {
+                font-size: 2rem;
+            }
+            .protocol-container {
+                padding: 24px 18px;
+            }
+            .protocol-text {
+                max-height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body class="no-scroll">
+
+<!-- 双侧月光低语 -->
+<div class="bg-whisper-left">
+    <span class="whisper-text">If you har</span>
+    <span class="whisper-text">ness some</span>
+    <span class="whisper-text">thing such </span>
+    <span class="whisper-text">as an emo</span>
+    <span class="whisper-text">tion or nat</span>
+    <span class="whisper-text">ural source</span>
+    <span class="whisper-text"> of energy,</span>
+    <span class="whisper-text"> you bring</span>
+    <span class="whisper-text"> it under y</span>
+    <span class="whisper-text">our contr</span>
+    <span class="whisper-text">ol and use it.</span>
+</div>
+<div class="bg-whisper-right">
+    <span class="whisper-text">If you har</span>
+    <span class="whisper-text">ness some</span>
+    <span class="whisper-text">thing such </span>
+    <span class="whisper-text">as an emo</span>
+    <span class="whisper-text">tion or nat</span>
+    <span class="whisper-text">ural source</span>
+    <span class="whisper-text"> of energy,</span>
+    <span class="whisper-text"> you bring</span>
+    <span class="whisper-text"> it under y</span>
+    <span class="whisper-text">our contr</span>
+    <span class="whisper-text">ol and use it.</span>
+</div>
+
+<!-- 引导封面 · 长协议文本 + 姓名填写 -->
+<div class="cover-page" id="coverPage">
+    <div class="protocol-container">
+        <div class="protocol-title">异兆保密协议</div>
+        <div class="protocol-sub">⚖️ 欢迎成为哈纳斯的一员⚖️</div>
+        <div class="protocol-text">
+            <p><strong>机密★绝密</p>
+            <p><strong>哈纳斯异兆特别调查局文件</p>
+            <p><strong>---</p>
+            <p><strong>关于印发《特调局保密协议》的通知</p>
+            <p><strong>各处、室、科组：</p>
+            <p><strong>为维护国家安全，确保我局各项涉密工作安全运行，根据《华夏人民共和国保密条例》及上级有关规定，结合我局实际，现制定并印发《特调局保密协议》，自下发之日起施行。</p>
+            <p><strong>凡我局在编人员、借调人员及临时协作人员，入职或进入涉密岗位前均须逐条签署本协议，不得例外。</p>
+            <p><strong>各相关单位应组织保密教育，确保全体人员熟知并严格遵守。</p>
+            <p><strong>哈纳斯异兆特别调查局办公室</p>
+            <p><strong>公元一九五〇年十一月一日</p>
+            <p><strong>---</p>
+            <p><strong>哈纳斯异兆特别调查局保密协议</p>
+            <p><strong>协议编号：NSH–〔年份〕–〔部门〕–〔序号〕</p>
+            <p><strong>本人已阅读《特调局常识手册》及《异兆大全》目录卷，清楚知晓以下内容。本人郑重承诺，严格遵守本协议所列各项条款，如有违反，愿承担一切法律及纪律后果。</p>
+            <p><strong>第一条　保密范围</p>
+            <p><strong>1. 本局名称、机构设置、人员编制、领导成员、职能任务、通讯地址、联络方式等基础信息。</p>
+            <p><strong>2. 本局办公场所、训练基地、档案库房、设备存储点、异兆收容地点的具体地理位置及外围布防情况。</p>
+            <p><strong>3. 任何已收录或待收录的异兆信息，包括但不限于异兆名称、编号、发现地点、发现时间、表现形式、变化规律、影响范围、处置过程、处置结果及相关影像、文字、录音、实物档案。</p>
+            <p><strong>4. 异兆处置方案、应急预案、转移方案、销毁方案及实施细节。</p>
+            <p><strong>5. 特调局在编人员、外勤人员、协作人员、担保关系人名单及履历信息。</p>
+            <p><strong>6. 本局使用的专用装备、通信频率、加密方式、技术图纸、实验数据。</p>
+            <p><strong>7. 上级机关下达的与异兆相关的秘密指示、通报、协查命令。</p>
+            <p><strong>8. 本局常识手册及异兆大全的全部内容，无论是否标注密级。</p>
+            <p><strong>9. 本人经手或接触到的其他未公开且可能危及国家安全、社会稳定的任何异兆相关事项。</p>
+            <p><strong>第二条　保密义务</p>
+            <p><strong>1. 不论在职、借调、实习或离职后，终身不得向任何未经授权的个人、组织、境外势力泄露第一条所列任何信息。</p>
+            <p><strong>2. 不得在与工作无关的场所、设备上记录、存储、讨论、传递涉密信息。</p>
+            <p><strong>3. 不得将手册、大全、档案、样品、设备等涉密物品带出授权工作区域。</p>
+            <p><strong>4. 对外联系时，不得主动或被动暴露特调局身份，不得以特调局名义发表言论、接受采访、出版文字。</p>
+            <p><strong>5. 发现他人有泄密可能或行为时，应立即制止并报告安保处。</p>
+            <p><strong>6. 调离、辞职、退休或被解聘时，应清退全部涉密物品、文件、资料，接受脱密审查和保密教育，并继续履行终身保密义务。</p>
+            <p><strong>第三条　解密规定</p>
+            <p><strong>1. 本局涉密信息原则上不予解密。</p>
+            <p><strong>2. 确因工作需要或国家安全重大调整，需经本局局长办公会全体通过，报华夏国家安全部批准，并变更或撤销异兆编号后，方可按批准范围和时间解密。</p>
+            <p><strong>3. 未经上述程序，任何单位和个人不得以任何理由自行判定信息已解密。</p>
+            <p><strong>第四条　违约责任</p>
+            <p><strong>1. 凡违反本协议者，依据《华夏人民共和国保密条例》《特调局纪律处分条例》给予开除、降级、记过等相应处分。</p>
+            <p><strong>2. 造成严重后果的，移交军事或司法机构，依法追究刑事责任。</p>
+            <p><strong>3. 担保人应承担连带审查和监督责任，视情节给予相应处理。</p>
+            <p><strong>第五条　其他</p>
+            <p><strong>1. 本协议一式三份，签署人、担保人、局办公室档案室各执一份，具有同等效力。</p>
+            <p><strong>2. 本协议解释权归哈纳斯异兆特别调查局办公室所有。</p>
+            <p><strong>---</p>
+            <p><strong>签署人确认</p>
+            <p><strong>本人已逐条阅读并充分理解上述内容，自愿签署本协议。</p>
+            <p><strong>签署人（签字）：______________</p>
+        </div>
+        <!-- 姓名填写区 (位于指纹键上方) -->
+        <div class="sign-area">
+            <div class="input-name-group">
+                <i class="fas fa-feather-alt"></i>
+                <input type="text" id="coverUserName" placeholder="签字" autocomplete="off">
+            </div>
+            <div class="sign-note"><i class="fas fa-moon"></i> 欢迎入职</div>
+            <div class="warning-text">⚠️ 注意，内容仅系群内娱乐使用 ⚠️</div>
+        </div>，
+    </div>
+    <!-- 右下角指纹跳转键 -->
+    <div class="fingerprint-btn" id="unlockFingerprint">
+        <i class="fas fa-fingerprint"></i>
+    </div>
+</div>
+
+<!-- 主角色卡片区 (月隐档案核心) -->
+<div class="character-card">
+    <div class="card-header">
+        <div class="title-section">
+            <h1><i class="fas fa-moon" style="margin-right: 12px; color: #7bbff2;"></i> 设卡</h1>
+            <p><i class="fas fa-water"></i> 维度数据 &nbsp;|&nbsp; <i class="fas fa-chart-line"></i> 可视化</p>
+        </div>
+        <div class="badge-role" id="dynamicBadge"><i class="fas fa-cloud-moon"></i> 档案</div>
+    </div>
+
+    <div class="card-body" style="padding: 28px 36px 36px;">
+        <div class="profile-panel">
+            <div class="avatar-area">
+                <div class="avatar-icon" id="avatarPreview">
+                    <i class="fas fa-user-circle" style="font-size: 4.2rem; color:#82c4ff;"></i>
+                </div>
+                <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+                <button id="uploadAvatarBtn" class="avatar-upload-btn"><i class="fas fa-camera-retro"></i> 入职</button>
+                <span class="avatar-note"><i class="fas fa-eye"></i> 肖像</span>
+            </div>
+            
+            <div class="input-group">
+                <label><i class="fas fa-tag"></i> 姓名</label>
+                <input type="text" id="charName" placeholder="名" value="">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-id-card"></i> 称号 / 职阶</label>
+                <input type="text" id="charTitle" placeholder="称号" value="">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-feather-alt"></i> 人物设定 / 简介</label>
+                <textarea id="charBio" rows="3" placeholder="背景故事、性格标签……"></textarea>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-heart"></i> 核心特质</label>
+                <input type="text" id="charTrait" value="">
+            </div>
+            <div class="bio-text">
+                <i class="fas fa-crown"></i> 「穿透帷幕，映照真实」
+            </div>
+
+            <div class="radar-section">
+                <div class="radar-header">
+                    <h3><i class="fas fa-chart-pie"></i> 命理</h3>
+                    <div class="btn-group">
+                        <button id="updateChartBtn" class="btn btn-primary"><i class="fas fa-sync-alt"></i> 刷新</button>
+                        <button id="resetDefaultBtn" class="btn btn-outline"><i class="fas fa-undo-alt"></i> 原始</button>
+                    </div>
+                </div>
+                <div id="radarChart"></div>
+            </div>
+
+            <div class="dimension-controls">
+                <div class="dimension-title">
+                    <span><i class="fas fa-edit"></i> 维度 &nbsp; 刻度</span>
+                    <span style="font-size:12px;"><i class="fas fa-star-of-life"></i> 月蚀校准</span>
+                </div>
+                <div id="dimensionListContainer" class="dyn-list"></div>
+                <button id="addDimensionBtn" class="add-dim-btn"><i class="fas fa-plus-circle"></i> 新增异兆维度</button>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-magic"></i> 月痕永续
+    </footer>
+</div>
+
+<script>
+    // ---------- 默认维度数据 ----------
+    const DEFAULT_DIMENSIONS = [
+        { name: "杀伤", value: 94 },
+        { name: "隐匿", value: 87 },
+        { name: "污染", value: 91 },
+        { name: "智慧", value: 72 },
+        { name: "回响", value: 98 },
+        { name: "成长", value: 72 },
+        { name: "拟态", value: 98 },
+        { name: "传播", value: 85 }
+    ];
+
+    let currentDimensions = [...DEFAULT_DIMENSIONS.map(d => ({ ...d }))];
+    let radarChart = null;
+
+    const container = document.getElementById('dimensionListContainer');
+    const updateBtn = document.getElementById('updateChartBtn');
+    const resetBtn = document.getElementById('resetDefaultBtn');
+    const addDimBtn = document.getElementById('addDimensionBtn');
+
+    const avatarUploadInput = document.getElementById('avatarUpload');
+    const uploadAvatarBtn = document.getElementById('uploadAvatarBtn');
+    const avatarPreview = document.getElementById('avatarPreview');
+
+    const charNameInput = document.getElementById('charName');
+    const charTitleInput = document.getElementById('charTitle');
+    const charTrait = document.getElementById('charTrait');
+    const bioStaticDiv = document.querySelector('.bio-text');
+    const dynamicBadge = document.getElementById('dynamicBadge');
+    
+    // 封面姓名输入框
+    const coverUserNameInput = document.getElementById('coverUserName');
+
+    function updateProfileEffect() {
+        let name = charNameInput.value.trim() || "无名者";
+        if(dynamicBadge) {
+            dynamicBadge.innerHTML = `<i class="fas fa-feather"></i> ${name.slice(0,12)} · 月档`;
+        }
+        if(bioStaticDiv && charTrait.value.trim()) {
+            let traitShort = charTrait.value.trim().slice(0, 24);
+            bioStaticDiv.innerHTML = `<i class="fas fa-crown"></i> 「${traitShort || "宿命"}」`;
+        }
+    }
+    charNameInput.addEventListener('input', updateProfileEffect);
+    charTitleInput.addEventListener('input', updateProfileEffect);
+    charTrait.addEventListener('input', updateProfileEffect);
+    updateProfileEffect();
+
+    function handleAvatarUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const imgUrl = e.target.result;
+            avatarPreview.innerHTML = '';
+            const imgElement = document.createElement('img');
+            imgElement.src = imgUrl;
+            imgElement.style.width = '100%';
+            imgElement.style.height = '100%';
+            imgElement.style.objectFit = 'cover';
+            imgElement.style.filter = 'brightness(0.92) contrast(1.1) sepia(0.1) saturate(1.1)';
+            avatarPreview.appendChild(imgElement);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    uploadAvatarBtn.addEventListener('click', () => avatarUploadInput.click());
+    avatarUploadInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleAvatarUpload(e.target.files[0]);
+    });
+
+    function renderDimensionControls() {
+        if (!container) return;
+        container.innerHTML = '';
+        if (currentDimensions.length === 0) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'dimension-title';
+            emptyDiv.innerText = '暂无维度，请点击下方添加';
+            container.appendChild(emptyDiv);
+            return;
+        }
+        currentDimensions.forEach((dim, idx) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'dim-item';
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.value = dim.name;
+            nameInput.className = 'dim-name-input';
+            nameInput.addEventListener('change', (e) => {
+                let newName = e.target.value.trim();
+                if (newName === "") newName = `渊光${idx+1}`;
+                currentDimensions[idx].name = newName;
+                renderRadarChartOnly();
+            });
+            const sliderDiv = document.createElement('div');
+            sliderDiv.className = 'dim-slider';
+            const range = document.createElement('input');
+            range.type = 'range';
+            range.min = 0; range.max = 100; range.step = 1;
+            range.value = dim.value;
+            const valueSpan = document.createElement('span');
+            valueSpan.className = 'dim-value-num';
+            valueSpan.innerText = dim.value;
+            range.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                valueSpan.innerText = val;
+                currentDimensions[idx].value = val;
+                renderRadarChartOnly();
+            });
+            sliderDiv.appendChild(range);
+            sliderDiv.appendChild(valueSpan);
+            const removeBtn = document.createElement('button');
+            removeBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            removeBtn.className = 'remove-dim';
+            removeBtn.addEventListener('click', () => {
+                if (currentDimensions.length <= 3) {
+                    alert("至少需要3个维度");
+                    return;
+                }
+                currentDimensions.splice(idx, 1);
+                renderDimensionControls();    
+                renderRadarChartOnly();       
+            });
+            itemDiv.appendChild(nameInput);
+            itemDiv.appendChild(sliderDiv);
+            itemDiv.appendChild(removeBtn);
+            container.appendChild(itemDiv);
+        });
+    }
+    
+    function renderRadarChartOnly() {
+        if (!radarChart) return;
+        if (currentDimensions.length < 3) {
+            radarChart.setOption({
+                title: { show: true, text: '需要至少三个维度显现', left: 'center', top: 'center', textStyle: { color: '#85c1f0' } },
+                radar: undefined, series: []
+            }, true);
+            return;
+        }
+        const indicators = currentDimensions.map(dim => ({ name: dim.name, max: 100 }));
+        const seriesData = currentDimensions.map(dim => dim.value);
+        const option = {
+            tooltip: { trigger: 'item', backgroundColor: 'rgba(10, 35, 48, 0.96)', borderColor: '#4dabf0', borderRadius: 12, textStyle: { color: '#d9f0ff' } },
+            radar: {
+                indicator: indicators, shape: 'polygon', center: ['50%', '50%'], radius: '65%',
+                name: { textStyle: { color: '#bcdefa', fontSize: 11, fontWeight: '600', backgroundColor: '#103c4e', padding: [2,6,2,6], borderRadius: 12 } },
+                splitArea: { areaStyle: { color: ['rgba(50, 120, 170, 0.18)', 'rgba(30, 90, 140, 0.16)', 'rgba(20, 70, 115, 0.22)'] } },
+                axisLine: { lineStyle: { color: '#6bb0e6', width: 2 } },
+                splitLine: { lineStyle: { color: '#4685b5', width: 1, type: 'dashed' } }
+            },
+            series: [{
+                type: 'radar', data: [{ value: seriesData, name: '月相', areaStyle: { color: 'rgba(74, 165, 230, 0.45)' }, lineStyle: { color: '#6bc6ff', width: 3 }, itemStyle: { color: '#9ad5ff', borderColor: '#052c3b', borderWidth: 2 }, symbol: 'circle', symbolSize: 8 }],
+                label: { show: true, formatter: (params) => params.value, position: 'top', color: '#DAF1FF', fontSize: 10, fontWeight: 'bold', backgroundColor: 'rgba(20, 65, 95, 0.85)', padding: [2,6,2,6], borderRadius: 16 }
+            }],
+            backgroundColor: 'transparent'
+        };
+        radarChart.setOption(option, true);
+    }
+    
+    function fullRefresh() { renderDimensionControls(); renderRadarChartOnly(); }
+    function resetDefault() { currentDimensions = DEFAULT_DIMENSIONS.map(d => ({ ...d })); fullRefresh(); }
+    function addDimension() {
+        if (currentDimensions.length >= 12) { alert("维度已达上限"); return; }
+        currentDimensions.push({ name: `月印${currentDimensions.length + 1}`, value: 66 });
+        fullRefresh();
+    }
+    
+    function initMain() {
+        const chartDom = document.getElementById('radarChart');
+        radarChart = echarts.init(chartDom);
+        renderDimensionControls();
+        renderRadarChartOnly();
+        updateBtn.addEventListener('click', () => { renderDimensionControls(); renderRadarChartOnly(); });
+        resetBtn.addEventListener('click', resetDefault);
+        addDimBtn.addEventListener('click', addDimension);
+        window.addEventListener('resize', () => radarChart?.resize());
+        avatarPreview.addEventListener('dblclick', () => {
+            const img = avatarPreview.querySelector('img');
+            if(img) {
+                img.style.filter = 'brightness(1.15) contrast(1.2) saturate(1.3) drop-shadow(0 0 6px #3bc0ff)';
+                setTimeout(() => { if(img) img.style.filter = 'brightness(0.92) contrast(1.1) saturate(1.1)'; }, 300);
+            } else {
+                avatarPreview.style.transform = 'scale(0.96)';
+                setTimeout(() => { avatarPreview.style.transform = ''; }, 200);
+            }
+        });
+    }
+
+    // 封面跳转 + 校验姓名非空
+    const coverPage = document.getElementById('coverPage');
+    const fingerprintBtn = document.getElementById('unlockFingerprint');
+    function dismissCover() {
+        const userName = coverUserNameInput.value.trim();
+        if (!userName) {
+            alert("签名");
+            return;
+        }
+        // 将姓名填入主档案的姓名栏位中
+        if (charNameInput) charNameInput.value = userName;
+        updateProfileEffect();
+        
+        coverPage.classList.add('fade-out');
+        setTimeout(() => {
+            coverPage.style.display = 'none';
+            document.body.classList.remove('no-scroll');
+            document.body.style.overflow = '';
+        }, 700);
+    }
+    fingerprintBtn.addEventListener('click', dismissCover);
+    
+    initMain();
+</script>
+</body>
+</html>
